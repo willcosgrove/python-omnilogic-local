@@ -162,8 +162,14 @@ class MSPChlorinator(OmniBase):
 
         # The heater equipment are nested down inside a list of "Operations", which also includes non Heater-Equipment items.  We need to
         # first filter down to just the heater equipment items, then populate our self.heater_equipment with parsed versions of those items.
-        chlorinator_equip_data = [op for op in data.get("Operation", {}) if OmniType.CHLORINATOR_EQUIP in op][0]
-        self.chlorinator_equipment = [MSPChlorinatorEquip.parse_obj(equip) for equip in chlorinator_equip_data[OmniType.CHLORINATOR_EQUIP]]
+        chlorinator_equip_list = [op for op in data.get("Operation", []) if OmniType.CHLORINATOR_EQUIP in op]
+        if chlorinator_equip_list:
+            chlorinator_equip_data = chlorinator_equip_list[0]
+            self.chlorinator_equipment = [
+                MSPChlorinatorEquip.parse_obj(equip) for equip in chlorinator_equip_data[OmniType.CHLORINATOR_EQUIP]
+            ]
+        else:
+            self.chlorinator_equipment = None
 
 
 class MSPCSAD(OmniBase):
